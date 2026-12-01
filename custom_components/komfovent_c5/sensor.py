@@ -60,6 +60,8 @@ async def async_setup_entry(
             WaterCoolerLevel,
             AirQualityLevel,
             AirQualitySensorType,
+            OutdoorAirFilterImpurity,
+            ExtractAirFilterImpurity,
         )
     )
     async_add_entities(
@@ -433,3 +435,23 @@ class AirQualityLevel(KomfoventEntity, SensorEntity):
     @property
     def native_value(self) -> StateType:
         return self._monitoring_state.air_quality_level
+
+
+class OutdoorAirFilterImpurity(PercentageMetaSensor):
+    _attr_icon = "mdi:air-filter"
+    _attr_suggested_display_precision = 0
+    _attr_translation_key = "outdoor_air_filter_impurity"
+
+    @property
+    def native_value(self) -> StateType:
+        return self._monitoring_state.outdoor_air_filter_impurity_level
+
+
+class ExtractAirFilterImpurity(PercentageMetaSensor):
+    _attr_icon = "mdi:air-filter"
+    _attr_suggested_display_precision = 0
+    _attr_translation_key = "extract_air_filter_impurity"
+
+    @property
+    def native_value(self) -> StateType:
+        return self._monitoring_state.exhaust_air_filter_impurity_level
