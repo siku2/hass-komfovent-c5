@@ -8,6 +8,7 @@ from .settings import FlowUnits
 
 __all__ = [
     "C5Status",
+    "CountersEfficienciesConfiguration",
     "Monitoring",
     "MonitoringState",
 ]
@@ -212,8 +213,8 @@ class MonitoringStateBlock2:
     heat_exchanger_recovery: int | None
     supply_sfp: float
     exhaust_sfp: float
-    outdoor_air_filter_impurity_level: int
-    exhaust_air_filter_impurity_level: int
+    outdoor_air_filter_impurity_level: int | None
+    exhaust_air_filter_impurity_level: int | None
     air_heater_operation_hours: int
     supply_fan_operation_hours_or_kwh: int
     exhaust_fan_operation_hours_or_kwh: int
@@ -243,8 +244,24 @@ class MonitoringStateBlock2:
         # reg: 2205
         supply_sfp = consume_i16(registers) / 100.0
         exhaust_sfp = consume_i16(registers) / 100.0
-        outdoor_air_filter_impurity_level = consume_u16(registers)
-        exhaust_air_filter_impurity_level = consume_u16(registers)
+        outdoor_air_filter_impurity_level: int | None = consume_u16(registers)
+        if (
+            not (
+                efficiencies_configuration
+                & CountersEfficienciesConfiguration.OUTDOOR_FILTER
+            )
+            or outdoor_air_filter_impurity_level > 100
+        ):
+            outdoor_air_filter_impurity_level = None
+        exhaust_air_filter_impurity_level: int | None = consume_u16(registers)
+        if (
+            not (
+                efficiencies_configuration
+                & CountersEfficienciesConfiguration.EXTRACT_FILTER
+            )
+            or exhaust_air_filter_impurity_level > 100
+        ):
+            exhaust_air_filter_impurity_level = None
         # reg: 2209
         air_heater_operation_hours = consume_u32(registers)
         supply_fan_operation_hours_or_kwh = consume_u32(registers)

@@ -64,6 +64,9 @@ cards:
     # Auxiliaries
     heater: sensor.komfovent_electric_heater_level
     aqi: sensor.komfovent_air_quality_level
+    # Filters (supports % impurity sensors OR binary_sensor.*_filter_dirty)
+    filter_outdoor: sensor.komfovent_outdoor_air_filter_impurity
+    filter_extract: sensor.komfovent_extract_air_filter_impurity
 
   - type: entities
     title: AHU Operations & Controls
@@ -105,3 +108,7 @@ cards:
 | `efficiency` | entity_id | Optional | Heat recovery efficiency percentage (%) |
 | `heater` | entity_id | Optional | Electric/water heater level percentage (%) |
 | `aqi` | entity_id | Optional | Air Quality Index / VOC sensor reading |
+| `filter_outdoor` | entity_id | Optional | Outdoor air filter impurity (%) or binary dirty status (`on`/`off`) |
+| `filter_extract` | entity_id | Optional | Extract air filter impurity (%) or binary dirty status (`on`/`off`) |
+
+> **Filter color thresholds:** Green (`< 60%` or `OK`), Orange (`60–79%`), Red with alert dot (`≥ 80%` or `Dirty`). For units without analog filter pressure sensors, point `filter_outdoor` and `filter_extract` to `binary_sensor.<ahu>_outdoor_air_filter_dirty` and `binary_sensor.<ahu>_extract_air_filter_dirty`.

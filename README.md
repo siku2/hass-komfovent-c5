@@ -32,3 +32,5 @@ If your desired language isn't available there, just open an issue to request it
 You can also just do the translations manually in [custom_components/komfovent_c5/translations/](./custom_components/komfovent_c5/translations/) and open a pull request with the changes.
 
 For dashboard example you can use [lovelace_dashboard.md](./lovelace_dashboard.md)
+
+For Telegram notifications on active alarms and dirty filters, see the ready-to-use Home Assistant package in [packages/komfovent_c5_telegram_alerts.yaml](./packages/komfovent_c5_telegram_alerts.yaml).

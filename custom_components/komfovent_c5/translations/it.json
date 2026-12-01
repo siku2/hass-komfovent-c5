@@ -162,6 +162,20 @@
       },
       "air_quality_level": {
         "name": "Livello qualità dell'aria"
+      },
+      "outdoor_air_filter_impurity": {
+        "name": "Intasamento filtro aria esterna"
+      },
+      "extract_air_filter_impurity": {
+        "name": "Intasamento filtro aria di ripresa"
+      }
+    },
+    "binary_sensor": {
+      "outdoor_air_filter_dirty": {
+        "name": "Filtro aria esterna sporco"
+      },
+      "extract_air_filter_dirty": {
+        "name": "Filtro aria di ripresa sporco"
       }
     },
     "switch": {

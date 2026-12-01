@@ -33,6 +33,9 @@ class KomfoventCard extends HTMLElement {
       heater: config.heater || null,
       // Air quality index
       aqi: config.aqi || null,
+      // Filters (impurity % sensor or binary clean/dirty sensor)
+      filter_outdoor: config.filter_outdoor || null,
+      filter_extract: config.filter_extract || null,
     };
   }
 
@@ -53,6 +56,77 @@ class KomfoventCard extends HTMLElement {
     if (!this._hass || !entityId || !this._hass.states[entityId]) return null;
     const s = this._hass.states[entityId].state;
     return (s === 'unknown' || s === 'unavailable') ? null : s;
+  }
+
+  escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  getFilterState(entityId) {
+    if (!entityId) return null;
+    const raw = this.getRaw(entityId);
+    if (raw === null) {
+      return {
+        available: false,
+        label: '--',
+        color: 'var(--secondary-text-color, #9e9e9e)',
+        stroke: 'currentColor',
+        fillPct: 0,
+        isDirty: false,
+      };
+    }
+
+    const trimmed = raw.trim();
+    const num = Number(trimmed);
+    if (trimmed !== '' && !isNaN(num)) {
+      const pct = Math.max(0, Math.min(100, num));
+      let color = '#4caf50';
+      if (pct >= 80) color = '#f44336';
+      else if (pct >= 60) color = '#ff9800';
+      return {
+        available: true,
+        label: `${Math.round(pct)}%`,
+        color,
+        stroke: color,
+        fillPct: pct,
+        isDirty: pct >= 80,
+      };
+    }
+
+    const normalized = trimmed.toLowerCase();
+    if (['on', 'dirty', 'problem', 'true', 'change', 'replace'].includes(normalized)) {
+      return {
+        available: true,
+        label: 'Dirty',
+        color: '#f44336',
+        stroke: '#f44336',
+        fillPct: 100,
+        isDirty: true,
+      };
+    }
+    if (['off', 'clean', 'ok', 'false'].includes(normalized)) {
+      return {
+        available: true,
+        label: 'OK',
+        color: '#4caf50',
+        stroke: '#4caf50',
+        fillPct: 0,
+        isDirty: false,
+      };
+    }
+
+    return {
+      available: true,
+      label: this.escapeHtml(trimmed),
+      color: 'var(--primary-text-color, #212121)',
+      stroke: 'currentColor',
+      fillPct: 0,
+      isDirty: false,
+    };
   }
 
   render() {
@@ -76,6 +150,14 @@ class KomfoventCard extends HTMLElement {
     const heaterLevel = parseFloat(this.getVal(this._config.heater, 0) || 0);
 
     const aqi = this.getRaw(this._config.aqi);
+
+    const filterOutdoor = this.getFilterState(this._config.filter_outdoor);
+    const filterExtract = this.getFilterState(this._config.filter_extract);
+
+    const outdoorFillH = filterOutdoor ? (filterOutdoor.fillPct / 100) * 48 : 0;
+    const outdoorFillY = 219 - outdoorFillH;
+    const extractFillH = filterExtract ? (filterExtract.fillPct / 100) * 48 : 0;
+    const extractFillY = 129 - extractFillH;
 
     let eff = this.getRaw(this._config.efficiency);
     if (eff !== null) {
@@ -134,6 +216,13 @@ class KomfoventCard extends HTMLElement {
         @keyframes spin {
           100% { transform: rotate(360deg); }
         }
+        @keyframes filter-pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.35; }
+        }
+        .filter-alert {
+          animation: filter-pulse 1.6s ease-in-out infinite;
+        }
         .fan-exhaust {
           transform-origin: 240px 105px;
           ${durFanExhaust > 0 ? `animation: spin ${durFanExhaust}s linear infinite;` : ''}
@@ -168,9 +257,15 @@ class KomfoventCard extends HTMLElement {
             <text x="570" y="155" text-anchor="middle" class="txt-label">ROOM</text>
 
             <!-- OUTDOOR AIR FILTER -->
-            <rect x="215" y="170" width="50" height="50" class="box-component" />
-            <polygon points="220,175 260,195 220,215" fill="none" stroke="currentColor" stroke-width="1.5" />
-            <polygon points="220,185 240,195 220,205" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <g>
+              <title>Outdoor Air Filter${filterOutdoor ? `: ${filterOutdoor.label}` : ''}</title>
+              <rect x="215" y="170" width="50" height="50" class="box-component"${filterOutdoor && filterOutdoor.isDirty ? ' style="stroke:#f44336;stroke-width:2;"' : ''} />
+              ${filterOutdoor && filterOutdoor.available && outdoorFillH > 0 ? `<rect x="216" y="${outdoorFillY.toFixed(1)}" width="48" height="${outdoorFillH.toFixed(1)}" fill="${filterOutdoor.color}" opacity="0.22" />` : ''}
+              <polygon points="220,175 260,195 220,215" fill="none" stroke="${filterOutdoor ? filterOutdoor.stroke : 'currentColor'}" stroke-width="${filterOutdoor && filterOutdoor.available ? '1.8' : '1.5'}" />
+              <polygon points="220,185 240,195 220,205" fill="none" stroke="${filterOutdoor ? filterOutdoor.stroke : 'currentColor'}" stroke-width="${filterOutdoor && filterOutdoor.available ? '1.8' : '1.5'}" />
+              ${filterOutdoor && filterOutdoor.isDirty ? '<circle cx="261" cy="174" r="4" fill="#f44336" class="filter-alert" />' : ''}
+            </g>
+            ${filterOutdoor ? `<text x="240" y="235" text-anchor="middle" class="txt-val" style="fill:${filterOutdoor.color};">${filterOutdoor.label}</text>` : ''}
 
             <!-- EXHAUST FAN -->
             <rect x="215" y="80" width="50" height="50" class="box-component" />
@@ -195,9 +290,15 @@ class KomfoventCard extends HTMLElement {
             ${this._config.efficiency && eff !== null ? `<text x="350" y="258" text-anchor="middle" class="txt-val" style="fill:#4caf50;">Eff: ${eff}</text>` : ''}
 
             <!-- EXTRACT AIR FILTER -->
-            <rect x="435" y="80" width="50" height="50" class="box-component" />
-            <polygon points="480,85 440,105 480,125" fill="none" stroke="currentColor" stroke-width="1.5" />
-            <polygon points="480,95 460,105 480,115" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <g>
+              <title>Extract Air Filter${filterExtract ? `: ${filterExtract.label}` : ''}</title>
+              <rect x="435" y="80" width="50" height="50" class="box-component"${filterExtract && filterExtract.isDirty ? ' style="stroke:#f44336;stroke-width:2;"' : ''} />
+              ${filterExtract && filterExtract.available && extractFillH > 0 ? `<rect x="436" y="${extractFillY.toFixed(1)}" width="48" height="${extractFillH.toFixed(1)}" fill="${filterExtract.color}" opacity="0.22" />` : ''}
+              <polygon points="480,85 440,105 480,125" fill="none" stroke="${filterExtract ? filterExtract.stroke : 'currentColor'}" stroke-width="${filterExtract && filterExtract.available ? '1.8' : '1.5'}" />
+              <polygon points="480,95 460,105 480,115" fill="none" stroke="${filterExtract ? filterExtract.stroke : 'currentColor'}" stroke-width="${filterExtract && filterExtract.available ? '1.8' : '1.5'}" />
+              ${filterExtract && filterExtract.isDirty ? '<circle cx="481" cy="84" r="4" fill="#f44336" class="filter-alert" />' : ''}
+            </g>
+            ${filterExtract ? `<text x="460" y="73" text-anchor="middle" class="txt-val" style="fill:${filterExtract.color};">${filterExtract.label}</text>` : ''}
 
             <!-- SUPPLY FAN -->
             <rect x="435" y="170" width="50" height="50" class="box-component" />

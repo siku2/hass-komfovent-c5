@@ -162,6 +162,20 @@
       },
       "air_quality_level": {
         "name": "Air Quality Level"
+      },
+      "outdoor_air_filter_impurity": {
+        "name": "Outdoor Air Filter Impurity"
+      },
+      "extract_air_filter_impurity": {
+        "name": "Extract Air Filter Impurity"
+      }
+    },
+    "binary_sensor": {
+      "outdoor_air_filter_dirty": {
+        "name": "Outdoor Air Filter Dirty"
+      },
+      "extract_air_filter_dirty": {
+        "name": "Extract Air Filter Dirty"
       }
     },
     "switch": {

@@ -1,0 +1,196 @@
+# ==============================================================================
+# Komfovent C5 - Package Notifiche Telegram (Allarmi & Stato Filtri)
+# ==============================================================================
+# Installazione in Home Assistant:
+#   1. Copia questo file in: /config/packages/komfovent_c5_telegram_alerts.yaml
+#   2. Verifica che in /config/configuration.yaml sia presente:
+#        homeassistant:
+#          packages: !include_dir_named packages
+#   3. Adegua (se diverso) il servizio Telegram nello script
+#      `komfovent_send_telegram_alert` qui sotto (es. notify.telegram_gabrio
+#      oppure telegram_bot.send_message) e il prefisso entità `komfovent_*`.
+#   4. Ricarica le configurazioni YAML o riavvia Home Assistant.
+# ==============================================================================
+
+input_boolean:
+  komfovent_telegram_alerts_enabled:
+    name: "Komfovent - Notifiche Telegram attive"
+    icon: mdi:send-check
+    initial: true
+
+input_number:
+  komfovent_filter_alert_threshold:
+    name: "Komfovent - Soglia allerta filtro sporco"
+    icon: mdi:air-filter
+    min: 50
+    max: 100
+    step: 5
+    initial: 80
+    unit_of_measurement: "%"
+    mode: slider
+
+script:
+  komfovent_send_telegram_alert:
+    alias: "Komfovent - Invia notifica Telegram"
+    description: "Servizio centralizzato per le notifiche Telegram della UTA Komfovent C5."
+    mode: queued
+    max: 10
+    fields:
+      title:
+        description: "Titolo del messaggio Telegram"
+        example: "Komfovent C5 - Allarme"
+      message:
+        description: "Corpo del messaggio Telegram"
+        example: "Rilevato allarme sulla UTA."
+    sequence:
+      # Modifica questa action con il nome del tuo servizio notify Telegram
+      # (oppure sostituiscila con `action: telegram_bot.send_message` + `target: <chat_id>`).
+      - action: notify.telegram
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
+
+automation:
+  # ----------------------------------------------------------------------------
+  # 1. Allarme attivo (o aumento del numero di allarmi attivi)
+  # ----------------------------------------------------------------------------
+  - id: komfovent_c5_telegram_alarm_active
+    alias: "Komfovent C5 - Notifica Telegram Allarme Attivo"
+    description: "Invia una notifica Telegram quando si attiva uno o più allarmi sulla UTA Komfovent C5."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.komfovent_active_alarms
+    conditions:
+      - condition: state
+        entity_id: input_boolean.komfovent_telegram_alerts_enabled
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{
+            trigger.from_state is not none
+            and trigger.from_state.state not in ['unknown', 'unavailable']
+            and trigger.to_state is not none
+            and trigger.to_state.state not in ['unknown', 'unavailable']
+            and (trigger.to_state.state | int(0)) > 0
+            and (trigger.to_state.state | int(0)) > (trigger.from_state.state | int(0))
+          }}
+    actions:
+      - action: script.komfovent_send_telegram_alert
+        data:
+          title: "🚨 Komfovent C5 — Allarme attivo"
+          message: >-
+            {% set count = states('sensor.komfovent_active_alarms') | int(0) %}
+            {% set ns = namespace(items=[]) %}
+            {% for i in range(1, 11) %}
+              {% set eid = 'sensor.komfovent_active_alarm_' ~ i %}
+              {% set st = states(eid) %}
+              {% if st not in ['unknown', 'unavailable', 'none', ''] %}
+                {% set code = state_attr(eid, 'code') %}
+                {% set ns.items = ns.items + ['• ' ~ st ~ (' (' ~ code ~ ')' if code else '')] %}
+              {% endif %}
+            {% endfor %}
+            Allarmi attivi: {{ count }}
+            {% if ns.items | length > 0 %}
+            {{ ns.items | join('\n') }}
+            {% else %}
+            Controlla il pannello Komfovent per i dettagli.
+            {% endif %}
+            Ora: {{ now().strftime('%d/%m/%Y %H:%M') }}
+
+  # ----------------------------------------------------------------------------
+  # 2. Rientro allarmi UTA
+  # ----------------------------------------------------------------------------
+  - id: komfovent_c5_telegram_alarm_cleared
+    alias: "Komfovent C5 - Notifica Telegram Rientro Allarmi"
+    description: "Invia una conferma Telegram quando tutti gli allarmi attivi della UTA rientrano."
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.komfovent_active_alarms
+        to: "0"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.komfovent_telegram_alerts_enabled
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{
+            trigger.from_state is not none
+            and trigger.from_state.state not in ['unknown', 'unavailable']
+            and (trigger.from_state.state | int(0)) > 0
+          }}
+    actions:
+      - action: script.komfovent_send_telegram_alert
+        data:
+          title: "✅ Komfovent C5 — Allarmi rientrati"
+          message: >-
+            Tutti gli allarmi della UTA Komfovent C5 sono rientrati.
+            Ora: {{ now().strftime('%d/%m/%Y %H:%M') }}
+
+  # ----------------------------------------------------------------------------
+  # 3. Filtro sporco — Sensori analogici di intasamento (%)
+  # ----------------------------------------------------------------------------
+  - id: komfovent_c5_telegram_filter_impurity_high
+    alias: "Komfovent C5 - Notifica Telegram Intasamento Filtro (%)"
+    description: "Avvisa via Telegram quando l'intasamento di un filtro supera la soglia impostata."
+    mode: parallel
+    max: 2
+    triggers:
+      - trigger: numeric_state
+        entity_id:
+          - sensor.komfovent_outdoor_air_filter_impurity
+          - sensor.komfovent_extract_air_filter_impurity
+        above: input_number.komfovent_filter_alert_threshold
+        for:
+          minutes: 5
+    conditions:
+      - condition: state
+        entity_id: input_boolean.komfovent_telegram_alerts_enabled
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{
+            trigger.from_state is not none
+            and trigger.from_state.state not in ['unknown', 'unavailable']
+          }}
+    actions:
+      - action: script.komfovent_send_telegram_alert
+        data:
+          title: "⚠️ Komfovent C5 — Filtro da sostituire"
+          message: >-
+            {% set is_outdoor = 'outdoor' in trigger.entity_id %}
+            Filtro: {{ 'Aria Esterna (Outdoor)' if is_outdoor else 'Aria di Ripresa (Extract)' }}
+            Intasamento attuale: {{ trigger.to_state.state }}% (soglia: {{ states('input_number.komfovent_filter_alert_threshold') | int }}%)
+            Si consiglia la verifica o sostituzione del filtro.
+            Ora: {{ now().strftime('%d/%m/%Y %H:%M') }}
+
+  # ----------------------------------------------------------------------------
+  # 4. Filtro sporco — Pressostati digitali / Binary Sensor (Clean/Dirty)
+  # ----------------------------------------------------------------------------
+  - id: komfovent_c5_telegram_filter_dirty_binary
+    alias: "Komfovent C5 - Notifica Telegram Filtro Sporco (Digitale)"
+    description: "Avvisa via Telegram quando il sensore binario di un filtro passa a sporco."
+    mode: parallel
+    max: 2
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.komfovent_outdoor_air_filter_dirty
+          - binary_sensor.komfovent_extract_air_filter_dirty
+        from: "off"
+        to: "on"
+        for:
+          minutes: 2
+    conditions:
+      - condition: state
+        entity_id: input_boolean.komfovent_telegram_alerts_enabled
+        state: "on"
+    actions:
+      - action: script.komfovent_send_telegram_alert
+        data:
+          title: "⚠️ Komfovent C5 — Filtro sporco rilevato"
+          message: >-
+            {% set is_outdoor = 'outdoor' in trigger.entity_id %}
+            Il filtro {{ 'Aria Esterna (Outdoor)' if is_outdoor else 'Aria di Ripresa (Extract)' }} risulta sporco e necessita di sostituzione.
+            Ora: {{ now().strftime('%d/%m/%Y %H:%M') }}
