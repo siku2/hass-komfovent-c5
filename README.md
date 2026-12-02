@@ -15,6 +15,12 @@ Make sure you have [HACS](https://hacs.xyz) installed.
 3. Restart Home Assistant.
 4. Set up the integration using the UI: [![Add Integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=komfovent_c5)
 
+## Lovelace Dashboard Card
+
+A community-maintained animated SVG Lovelace card for visualizing Komfovent C5 airflow, temperatures, fans, heat exchanger, and filter status is available via HACS in a separate repository:
+
+- **[gabrio79/lovelace-komfovent-c5-card](https://github.com/gabrio79/lovelace-komfovent-c5-card)**
+
 ## Contributions are welcome
 
 If you want to contribute to this please read the [Contribution guidelines](CONTRIBUTING.md)
