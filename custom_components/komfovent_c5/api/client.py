@@ -5,18 +5,25 @@ import itertools
 import logging
 from collections.abc import Iterator
 from ipaddress import IPv4Address
-from typing import TYPE_CHECKING, cast
 
 from pymodbus.client import AsyncModbusTcpClient
-
-if TYPE_CHECKING:
-    from pymodbus.pdu.register_message import (
-        ReadHoldingRegistersResponse,
-        WriteMultipleRegistersResponse,
-        WriteSingleRegisterResponse,
-    )
+from pymodbus.pdu import ExceptionResponse, ModbusPDU
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class ExceptionResponseError(Exception):
+    exception_code: int
+
+    def __init__(self, exception_code: int) -> None:
+        super().__init__(f"device responded with exception code {exception_code}")
+        self.exception_code = exception_code
+
+
+def _check_response(response: ModbusPDU) -> ModbusPDU:
+    if isinstance(response, ExceptionResponse):
+        raise ExceptionResponseError(response.exception_code)
+    return response
 
 
 class Client:
@@ -52,20 +59,13 @@ class Client:
 
     async def read_u16(self, address: int) -> int:
         async with self._lock:
-            read_response = cast(
-                "ReadHoldingRegistersResponse",
-                await self._modbus.read_holding_registers(address, count=1),
-            )
-        assert not read_response.isError()
-        return read_response.registers[0]
+            response = await self._modbus.read_holding_registers(address, count=1)
+        return _check_response(response).registers[0]
 
     async def write_u16(self, address: int, value: int) -> None:
         async with self._lock:
-            write_response = cast(
-                "WriteSingleRegisterResponse",
-                await self._modbus.write_register(address, value & 0xFFFF),
-            )
-        assert not write_response.isError()
+            response = await self._modbus.write_register(address, value & 0xFFFF)
+        _check_response(response)
 
     async def read_u8_couple(self, address: int) -> tuple[int, int]:
         value = await self.read_u16(address)
@@ -79,33 +79,21 @@ class Client:
 
     async def read_u32(self, address: int) -> int:
         async with self._lock:
-            read_response = cast(
-                "ReadHoldingRegistersResponse",
-                await self._modbus.read_holding_registers(address, count=2),
-            )
-        assert not read_response.isError()
-        return consume_u32(iter(read_response.registers))
+            response = await self._modbus.read_holding_registers(address, count=2)
+        return consume_u32(iter(_check_response(response).registers))
 
     async def write_u32(self, address: int, value: int) -> None:
         low_register = value & 0x0000FFFF
         high_register = (value & 0xFFFF0000) >> 16
         async with self._lock:
-            write_response = cast(
-                "WriteMultipleRegistersResponse",
-                await self._modbus.write_registers(
-                    address,
-                    (high_register, low_register),  # type: ignore
-                ),
+            response = await self._modbus.write_registers(
+                address, [high_register, low_register]
             )
-        assert not write_response.isError()
+        _check_response(response)
 
     async def _read_batch(self, address: int, count: int) -> list[int]:
-        response = cast(
-            "ReadHoldingRegistersResponse",
-            await self._modbus.read_holding_registers(address, count=count),
-        )
-        assert not response.isError()
-        return response.registers
+        response = await self._modbus.read_holding_registers(address, count=count)
+        return _check_response(response).registers
 
     async def read_many_u16(self, address: int, count: int) -> list[int]:
         registers: list[int] = []
