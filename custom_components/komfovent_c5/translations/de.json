@@ -5,13 +5,32 @@
       "user": {
         "title": "Mit Komfovent verbinden",
         "data": {
-          "host": "Host (oder IP)",
+          "host": "Host",
           "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse der C5-Steuerung.",
+          "port": "Modbus-TCP-Port der C5-Steuerung."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse der C5-Steuerung.",
+          "port": "Modbus-TCP-Port der C5-Steuerung."
         }
       }
     },
     "error": {
-      "connect_failed": "Verbindung fehlgeschlagen"
+      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+      "unique_id_mismatch": "Das ist ein anderes Gerät als das eingerichtete."
     }
   },
   "entity": {
@@ -19,30 +38,29 @@
       "op_mode": {
         "name": "Modus",
         "state": {
-          "UNKNOWN": "Unbekannt",
-          "COMFORT1": "Komfort 1",
-          "COMFORT2": "Komfort 2",
-          "ECONOMY1": "Sparsam 1",
-          "ECONOMY2": "Sparsam 2",
-          "SPECIAL": "Spezial",
-          "PROGRAM": "Programm"
+          "comfort1": "Komfort 1",
+          "comfort2": "Komfort 2",
+          "economy1": "Sparsam 1",
+          "economy2": "Sparsam 2",
+          "special": "Spezial",
+          "program": "Programm"
         }
       },
       "flow_control_mode": {
         "name": "Flow Steuerungsmodus",
         "state": {
-          "CAV": "Konstantes Luftvolumen ",
-          "VAV": "Variables Luftvolumen",
-          "DCV": "Bedarfsgesteuerte Lüftung"
+          "cav": "Konstantes Luftvolumen ",
+          "vav": "Variables Luftvolumen",
+          "dcv": "Bedarfsgesteuerte Lüftung"
         }
       },
       "temperature_control_mode": {
         "name": "Temperatur Steuerungsmodus",
         "state": {
-          "SUPPLY": "Zuluft",
-          "EXTRACT": "Abluft",
-          "ROOM": "Raum",
-          "BALANCE": "Ausgleich"
+          "supply": "Zuluft",
+          "extract": "Abluft",
+          "room": "Raum",
+          "balance": "Ausgleich"
         }
       }
     },
@@ -50,24 +68,24 @@
       "active_alarm": {
         "name": "Aktiver Alarm {position}",
         "state": {
-          "UNKNOWN": "Unbekannt",
-          "CHANGE_EXTRACT_AIR_FILTER": "Abluft Filter wechseln",
-          "CHANGE_OUTDOOR_AIR_FILTER": "Außenluft Filter wechseln",
-          "COMPRESSOR_FAILURE": "Kompressor Fehler",
-          "COMPRESSOR_OFF_AIRFLOW": "Wärmepumpe steht wegen unzureichendem Luftstrom still",
-          "COMPRESSOR_OFF_MALFUNCTION": "Kompressor Fehler",
-          "COMPRESSOR_OFF_TEMPERATURE": "Kompressor aus",
-          "ELECTRIC_HEATER_OFF": "Elektrischer Erhitzer aus",
-          "EVAPORATOR_ICING": "Vereisung des Verdampfers",
-          "HIGH_PRESSURE_ON_COMPRESSOR": "Hoher Kompressor Druck",
-          "LOW_EXTRACT_AIRFLOW": "Niedriger Abluftstrom",
-          "LOW_HEAT_EXCHANGER_EFFICIENCY": "Niedriger Wärmetauscher-Wirkungsgrad",
-          "LOW_PRESSURE_ON_COMPRESSOR": "Niedriger Kompressor Druck",
-          "LOW_SUPPLY_AIRFLOW": "Niedriger Zuluftstrom",
-          "SERVICE_MODE": "Service Modus",
-          "SERVICE_TIME": "Service Zeit",
-          "VAV_CALIBRATION_FAIL": "VAV Kalibrierungsfehler",
-          "WATER_PUMP_OR_COIL_ALARM": "Wasserpumpe / Register Alarm"
+          "unknown": "Unbekannt",
+          "change_extract_air_filter": "Abluft Filter wechseln",
+          "change_outdoor_air_filter": "Außenluft Filter wechseln",
+          "compressor_failure": "Kompressor Fehler",
+          "compressor_off_airflow": "Wärmepumpe steht wegen unzureichendem Luftstrom still",
+          "compressor_off_malfunction": "Kompressor Fehler",
+          "compressor_off_temperature": "Kompressor aus",
+          "electric_heater_off": "Elektrischer Erhitzer aus",
+          "evaporator_icing": "Vereisung des Verdampfers",
+          "high_pressure_on_compressor": "Hoher Kompressor Druck",
+          "low_extract_airflow": "Niedriger Abluftstrom",
+          "low_heat_exchanger_efficiency": "Niedriger Wärmetauscher-Wirkungsgrad",
+          "low_pressure_on_compressor": "Niedriger Kompressor Druck",
+          "low_supply_airflow": "Niedriger Zuluftstrom",
+          "service_mode": "Service Modus",
+          "service_time": "Service Zeit",
+          "vav_calibration_fail": "VAV Kalibrierungsfehler",
+          "water_pump_or_coil_alarm": "Wasserpumpe / Register Alarm"
         }
       },
       "active_alarms": {
@@ -178,6 +196,156 @@
       },
       "ocv_control": {
         "name": "Ocv Kontrolle"
+      }
+    },
+    "event": {
+      "alarm": {
+        "name": "Alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unbekannt",
+              "change_extract_air_filter": "Abluft Filter wechseln",
+              "change_outdoor_air_filter": "Außenluft Filter wechseln",
+              "compressor_failure": "Kompressor Fehler",
+              "compressor_off_airflow": "Wärmepumpe steht wegen unzureichendem Luftstrom still",
+              "compressor_off_malfunction": "Kompressor Fehler",
+              "compressor_off_temperature": "Kompressor aus",
+              "electric_heater_off": "Elektrischer Erhitzer aus",
+              "evaporator_icing": "Vereisung des Verdampfers",
+              "high_pressure_on_compressor": "Hoher Kompressor Druck",
+              "low_extract_airflow": "Niedriger Abluftstrom",
+              "low_heat_exchanger_efficiency": "Niedriger Wärmetauscher-Wirkungsgrad",
+              "low_pressure_on_compressor": "Niedriger Kompressor Druck",
+              "low_supply_airflow": "Niedriger Zuluftstrom",
+              "service_mode": "Service Modus",
+              "service_time": "Service Zeit",
+              "vav_calibration_fail": "VAV Kalibrierungsfehler",
+              "water_pump_or_coil_alarm": "Wasserpumpe / Register Alarm"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unreachable": {
+      "message": "Gerät nicht erreichbar: {error}"
+    },
+    "device_error": {
+      "message": "Das Gerät hat die Anfrage mit dem Modbus-Fehlercode {code} abgelehnt."
+    },
+    "device_not_found": {
+      "message": "Gerät {device_id} existiert nicht."
+    },
+    "device_not_loaded": {
+      "message": "Gerät {device} ist nicht geladen."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "comfort1": "Komfort 1",
+        "comfort2": "Komfort 2",
+        "economy1": "Sparsam 1",
+        "economy2": "Sparsam 2",
+        "special": "Spezial"
+      }
+    }
+  },
+  "services": {
+    "set_setpoint_temperature": {
+      "name": "Solltemperatur setzen",
+      "description": "Setzt die Solltemperatur eines Modus.",
+      "fields": {
+        "device": {
+          "name": "Gerät",
+          "description": "Komfovent-Geräte, die geändert werden."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "Modus, der geändert wird. Jeder Modus hat eigene Einstellungen."
+        },
+        "temperature": {
+          "name": "Temperatur",
+          "description": "Solltemperatur."
+        }
+      }
+    },
+    "set_supply_flow": {
+      "name": "Zuluftstrom setzen",
+      "description": "Setzt den Zuluftstrom eines Modus.",
+      "fields": {
+        "device": {
+          "name": "Gerät",
+          "description": "Komfovent-Geräte, die geändert werden."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "Modus, der geändert wird. Jeder Modus hat eigene Einstellungen."
+        },
+        "value": {
+          "name": "Luftstrom",
+          "description": "Zuluftstrom in der eingestellten Einheit."
+        }
+      }
+    },
+    "set_extract_flow": {
+      "name": "Abluftstrom setzen",
+      "description": "Setzt den Abluftstrom eines Modus.",
+      "fields": {
+        "device": {
+          "name": "Gerät",
+          "description": "Komfovent-Geräte, die geändert werden."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "Modus, der geändert wird. Jeder Modus hat eigene Einstellungen."
+        },
+        "value": {
+          "name": "Luftstrom",
+          "description": "Abluftstrom in der eingestellten Einheit."
+        }
+      }
+    },
+    "set_special_mode_config": {
+      "name": "Spezialmodus konfigurieren",
+      "description": "Schaltet Funktionen des Spezialmodus ein oder aus. Nicht angegebene Funktionen bleiben unverändert.",
+      "fields": {
+        "device": {
+          "name": "Gerät",
+          "description": "Komfovent-Geräte, die geändert werden."
+        },
+        "dehumidifying": {
+          "name": "Entfeuchten",
+          "description": "Entfeuchten ein- oder ausschalten."
+        },
+        "humidifying": {
+          "name": "Befeuchten",
+          "description": "Befeuchten ein- oder ausschalten."
+        },
+        "recirculation": {
+          "name": "Umluft",
+          "description": "Umluft ein- oder ausschalten."
+        },
+        "cooling": {
+          "name": "Kühlen",
+          "description": "Kühlen ein- oder ausschalten."
+        },
+        "heating": {
+          "name": "Heizen",
+          "description": "Heizen ein- oder ausschalten."
+        }
+      }
+    },
+    "reset_active_alarms": {
+      "name": "Aktive Alarme zurücksetzen",
+      "description": "Setzt alle aktiven Alarme zurück und stellt den vorherigen Modus wieder her.",
+      "fields": {
+        "device": {
+          "name": "Gerät",
+          "description": "Komfovent-Geräte, die geändert werden."
+        }
       }
     }
   }

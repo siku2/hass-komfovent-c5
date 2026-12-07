@@ -5,25 +5,49 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    PERCENTAGE,
     EntityCategory,
     UnitOfPressure,
+    UnitOfRatio,
     UnitOfTemperature,
+    UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
-from . import KomfoventCoordinator, KomfoventEntity, api
-from .const import DOMAIN
+from . import api
+from .const import ALARM_TYPES
+from .coordinator import KomfoventConfigEntry, KomfoventCoordinator
+from .entity import KomfoventEntity
+
+PARALLEL_UPDATES = 0
+
+_FLOW_UNITS: dict[
+    api.FlowUnits, tuple[SensorDeviceClass, UnitOfVolumeFlowRate | UnitOfPressure]
+] = {
+    api.FlowUnits.CUBIC_METER_PER_HOUR: (
+        SensorDeviceClass.VOLUME_FLOW_RATE,
+        UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+    ),
+    api.FlowUnits.LITER_PER_SECOND: (
+        SensorDeviceClass.VOLUME_FLOW_RATE,
+        UnitOfVolumeFlowRate.LITERS_PER_SECOND,
+    ),
+    api.FlowUnits.CUBIC_METER_PER_SECOND: (
+        SensorDeviceClass.VOLUME_FLOW_RATE,
+        UnitOfVolumeFlowRate.CUBIC_METERS_PER_SECOND,
+    ),
+    api.FlowUnits.PASCAL: (SensorDeviceClass.PRESSURE, UnitOfPressure.PA),
+}
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
-) -> bool:
-    coord: KomfoventCoordinator = hass.data[DOMAIN][entry.entry_id]
+    hass: HomeAssistant,
+    entry: KomfoventConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    coord = entry.runtime_data
     alarm_sensors = (
         cls(coord)
         for cls in (
@@ -91,32 +115,19 @@ async def async_setup_entry(
             *filter_sensors,
         ]
     )
-    return True
 
 
 class AlarmActiveSensor(KomfoventEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.ENUM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_options = ALARM_TYPES
     _attr_translation_key = "active_alarm"
 
     def __init__(self, coordinator: KomfoventCoordinator, number: int) -> None:
         super().__init__(coordinator)
         self._number = number
-
-    @property
-    def name(self) -> str | None:
-        name_translation_key = self._name_translation_key
-        if name_translation_key is None:
-            return None
-        name_template: str | None = (
-            self.platform.platform_data.platform_translations.get(name_translation_key)
-        )
-        if name_template is None:
-            return None
-        return name_template.format(position=self._number + 1)
-
-    @property
-    def unique_id(self) -> str:
-        return f"{super().unique_id}-{self._number}"
+        self._attr_unique_id = f"{self._attr_unique_id}-{number}"
+        self._attr_translation_placeholders = {"position": str(number + 1)}
 
     @property
     def _alarm(self) -> api.Alarm | None:
@@ -168,16 +179,17 @@ class AlarmHistoryCountSensor(KomfoventEntity, SensorEntity):
 
 
 class FlowMetaSensor(KomfoventEntity, SensorEntity):
-    _attr_icon = "mdi:air-filter"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    @property
-    def native_unit_of_measurement(self) -> str:
-        return self.coordinator.settings_state.flow_units.unit_symbol()
+    def __init__(self, coordinator: KomfoventCoordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_device_class, self._attr_native_unit_of_measurement = _FLOW_UNITS[
+            coordinator.settings.flow_units
+        ]
 
 
 class PercentageMetaSensor(KomfoventEntity, SensorEntity):
-    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_native_unit_of_measurement = UnitOfRatio.PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
 
 
@@ -434,12 +446,15 @@ class WaterCoolerLevel(PercentageMetaSensor):
 
 
 class AirQualitySensorType(KomfoventEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [
+        sensor_type.name.lower() for sensor_type in api.AirQualitySensorType
+    ]
     _attr_translation_key = "air_quality_sensor_type"
 
     @property
     def native_value(self) -> StateType:
-        # Return the name of the enum for better readability
-        return self._monitoring_state.air_quality_sensor_type.name
+        return self._monitoring_state.air_quality_sensor_type.name.lower()
 
 
 class AirQualityLevel(KomfoventEntity, SensorEntity):
@@ -452,7 +467,6 @@ class AirQualityLevel(KomfoventEntity, SensorEntity):
 
 
 class OutdoorAirFilterImpurity(PercentageMetaSensor):
-    _attr_icon = "mdi:air-filter"
     _attr_suggested_display_precision = 0
     _attr_translation_key = "outdoor_air_filter_impurity"
 
@@ -462,7 +476,6 @@ class OutdoorAirFilterImpurity(PercentageMetaSensor):
 
 
 class ExtractAirFilterImpurity(PercentageMetaSensor):
-    _attr_icon = "mdi:air-filter"
     _attr_suggested_display_precision = 0
     _attr_translation_key = "extract_air_filter_impurity"
 

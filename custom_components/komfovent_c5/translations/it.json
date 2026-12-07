@@ -5,13 +5,32 @@
       "user": {
         "title": "Connetti a Komfovent",
         "data": {
-          "host": "Host (o IP)",
+          "host": "Host",
           "port": "Porta"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP del controller C5.",
+          "port": "Porta Modbus TCP del controller C5."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifica connessione",
+        "data": {
+          "host": "Host",
+          "port": "Porta"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP del controller C5.",
+          "port": "Porta Modbus TCP del controller C5."
         }
       }
     },
     "error": {
-      "connect_failed": "Connessione non riuscita"
+      "cannot_connect": "Connessione al dispositivo non riuscita."
+    },
+    "abort": {
+      "already_configured": "Questo dispositivo è già configurato.",
+      "unique_id_mismatch": "Questo dispositivo è diverso da quello configurato."
     }
   },
   "entity": {
@@ -19,30 +38,29 @@
       "op_mode": {
         "name": "Modalità operativa",
         "state": {
-          "UNKNOWN": "Sconosciuto",
-          "COMFORT1": "Comfort 1",
-          "COMFORT2": "Comfort 2",
-          "ECONOMY1": "Economy 1",
-          "ECONOMY2": "Economy 2",
-          "SPECIAL": "Speciale",
-          "PROGRAM": "Programma"
+          "comfort1": "Comfort 1",
+          "comfort2": "Comfort 2",
+          "economy1": "Economy 1",
+          "economy2": "Economy 2",
+          "special": "Speciale",
+          "program": "Programma"
         }
       },
       "flow_control_mode": {
         "name": "Modalità di controllo della portata",
         "state": {
-          "CAV": "Portata d'aria costante (CAV)",
-          "VAV": "Portata d'aria variabile (VAV)",
-          "DCV": "Ventilazione controllata a richiesta (DCV)"
+          "cav": "Portata d'aria costante (CAV)",
+          "vav": "Portata d'aria variabile (VAV)",
+          "dcv": "Ventilazione controllata a richiesta (DCV)"
         }
       },
       "temperature_control_mode": {
         "name": "Modalità di controllo della temperatura",
         "state": {
-          "SUPPLY": "Mandata",
-          "EXTRACT": "Ripresa",
-          "ROOM": "Ambiente",
-          "BALANCE": "Bilanciamento"
+          "supply": "Mandata",
+          "extract": "Ripresa",
+          "room": "Ambiente",
+          "balance": "Bilanciamento"
         }
       }
     },
@@ -50,24 +68,24 @@
       "active_alarm": {
         "name": "Allarme attivo {position}",
         "state": {
-          "UNKNOWN": "Sconosciuto",
-          "CHANGE_EXTRACT_AIR_FILTER": "Sostituire filtro aria di ripresa",
-          "CHANGE_OUTDOOR_AIR_FILTER": "Sostituire filtro aria esterna",
-          "COMPRESSOR_FAILURE": "Guasto compressore",
-          "COMPRESSOR_OFF_AIRFLOW": "Pompa di calore arrestata per flusso d'aria insufficiente",
-          "COMPRESSOR_OFF_MALFUNCTION": "La pompa di calore non funziona o presenta un malfunzionamento",
-          "COMPRESSOR_OFF_TEMPERATURE": "Compressore spento",
-          "ELECTRIC_HEATER_OFF": "Riscaldatore elettrico spento",
-          "EVAPORATOR_ICING": "Ghiaccio sull'evaporatore",
-          "HIGH_PRESSURE_ON_COMPRESSOR": "Alta pressione sul compressore",
-          "LOW_EXTRACT_AIRFLOW": "Flusso d'aria di ripresa basso",
-          "LOW_HEAT_EXCHANGER_EFFICIENCY": "Bassa efficienza dello scambiatore di calore",
-          "LOW_PRESSURE_ON_COMPRESSOR": "Bassa pressione sul compressore",
-          "LOW_SUPPLY_AIRFLOW": "Flusso d'aria di mandata basso",
-          "SERVICE_MODE": "Modalità manutenzione",
-          "SERVICE_TIME": "Intervallo manutenzione scaduto",
-          "VAV_CALIBRATION_FAIL": "Calibrazione VAV non riuscita",
-          "WATER_PUMP_OR_COIL_ALARM": "Allarme pompa dell'acqua / batteria"
+          "unknown": "Sconosciuto",
+          "change_extract_air_filter": "Sostituire filtro aria di ripresa",
+          "change_outdoor_air_filter": "Sostituire filtro aria esterna",
+          "compressor_failure": "Guasto compressore",
+          "compressor_off_airflow": "Pompa di calore arrestata per flusso d'aria insufficiente",
+          "compressor_off_malfunction": "La pompa di calore non funziona o presenta un malfunzionamento",
+          "compressor_off_temperature": "Compressore spento",
+          "electric_heater_off": "Riscaldatore elettrico spento",
+          "evaporator_icing": "Ghiaccio sull'evaporatore",
+          "high_pressure_on_compressor": "Alta pressione sul compressore",
+          "low_extract_airflow": "Flusso d'aria di ripresa basso",
+          "low_heat_exchanger_efficiency": "Bassa efficienza dello scambiatore di calore",
+          "low_pressure_on_compressor": "Bassa pressione sul compressore",
+          "low_supply_airflow": "Flusso d'aria di mandata basso",
+          "service_mode": "Modalità manutenzione",
+          "service_time": "Intervallo manutenzione scaduto",
+          "vav_calibration_fail": "Calibrazione VAV non riuscita",
+          "water_pump_or_coil_alarm": "Allarme pompa dell'acqua / batteria"
         }
       },
       "active_alarms": {
@@ -158,7 +176,14 @@
         "name": "Livello batteria di riscaldamento ad acqua"
       },
       "air_quality_sensor_type": {
-        "name": "Tipo di sensore qualità dell'aria"
+        "name": "Tipo di sensore qualità dell'aria",
+        "state": {
+          "co2": "CO2",
+          "voc_q": "VOC (qualità)",
+          "voc_p": "VOC (percentuale)",
+          "rh": "Umidità relativa",
+          "tmp": "Temperatura"
+        }
       },
       "air_quality_level": {
         "name": "Livello qualità dell'aria"
@@ -184,6 +209,156 @@
       },
       "ocv_control": {
         "name": "Controllo OCV"
+      }
+    },
+    "event": {
+      "alarm": {
+        "name": "Allarme",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Sconosciuto",
+              "change_extract_air_filter": "Sostituire filtro aria di ripresa",
+              "change_outdoor_air_filter": "Sostituire filtro aria esterna",
+              "compressor_failure": "Guasto compressore",
+              "compressor_off_airflow": "Pompa di calore arrestata per flusso d'aria insufficiente",
+              "compressor_off_malfunction": "La pompa di calore non funziona o presenta un malfunzionamento",
+              "compressor_off_temperature": "Compressore spento",
+              "electric_heater_off": "Riscaldatore elettrico spento",
+              "evaporator_icing": "Ghiaccio sull'evaporatore",
+              "high_pressure_on_compressor": "Alta pressione sul compressore",
+              "low_extract_airflow": "Flusso d'aria di ripresa basso",
+              "low_heat_exchanger_efficiency": "Bassa efficienza dello scambiatore di calore",
+              "low_pressure_on_compressor": "Bassa pressione sul compressore",
+              "low_supply_airflow": "Flusso d'aria di mandata basso",
+              "service_mode": "Modalità manutenzione",
+              "service_time": "Intervallo manutenzione scaduto",
+              "vav_calibration_fail": "Calibrazione VAV non riuscita",
+              "water_pump_or_coil_alarm": "Allarme pompa dell'acqua / batteria"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unreachable": {
+      "message": "Dispositivo non raggiungibile: {error}"
+    },
+    "device_error": {
+      "message": "Il dispositivo ha rifiutato la richiesta con il codice di eccezione Modbus {code}."
+    },
+    "device_not_found": {
+      "message": "Il dispositivo {device_id} non esiste."
+    },
+    "device_not_loaded": {
+      "message": "Il dispositivo {device} non è caricato."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "comfort1": "Comfort 1",
+        "comfort2": "Comfort 2",
+        "economy1": "Economia 1",
+        "economy2": "Economia 2",
+        "special": "Speciale"
+      }
+    }
+  },
+  "services": {
+    "set_setpoint_temperature": {
+      "name": "Imposta temperatura obiettivo",
+      "description": "Imposta la temperatura obiettivo di una modalità.",
+      "fields": {
+        "device": {
+          "name": "Dispositivo",
+          "description": "Dispositivi Komfovent da modificare."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "Modalità da modificare. Ogni modalità ha le proprie impostazioni."
+        },
+        "temperature": {
+          "name": "Temperatura",
+          "description": "Temperatura obiettivo."
+        }
+      }
+    },
+    "set_supply_flow": {
+      "name": "Imposta flusso di mandata",
+      "description": "Imposta il flusso d'aria di mandata di una modalità.",
+      "fields": {
+        "device": {
+          "name": "Dispositivo",
+          "description": "Dispositivi Komfovent da modificare."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "Modalità da modificare. Ogni modalità ha le proprie impostazioni."
+        },
+        "value": {
+          "name": "Flusso",
+          "description": "Flusso d'aria di mandata nell'unità configurata."
+        }
+      }
+    },
+    "set_extract_flow": {
+      "name": "Imposta flusso di ripresa",
+      "description": "Imposta il flusso d'aria di ripresa di una modalità.",
+      "fields": {
+        "device": {
+          "name": "Dispositivo",
+          "description": "Dispositivi Komfovent da modificare."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "Modalità da modificare. Ogni modalità ha le proprie impostazioni."
+        },
+        "value": {
+          "name": "Flusso",
+          "description": "Flusso d'aria di ripresa nell'unità configurata."
+        }
+      }
+    },
+    "set_special_mode_config": {
+      "name": "Configura modalità speciale",
+      "description": "Attiva o disattiva le funzioni della modalità speciale. Le funzioni non indicate restano invariate.",
+      "fields": {
+        "device": {
+          "name": "Dispositivo",
+          "description": "Dispositivi Komfovent da modificare."
+        },
+        "dehumidifying": {
+          "name": "Deumidificazione",
+          "description": "Attiva o disattiva la deumidificazione."
+        },
+        "humidifying": {
+          "name": "Umidificazione",
+          "description": "Attiva o disattiva l'umidificazione."
+        },
+        "recirculation": {
+          "name": "Ricircolo",
+          "description": "Attiva o disattiva il ricircolo."
+        },
+        "cooling": {
+          "name": "Raffrescamento",
+          "description": "Attiva o disattiva il raffrescamento."
+        },
+        "heating": {
+          "name": "Riscaldamento",
+          "description": "Attiva o disattiva il riscaldamento."
+        }
+      }
+    },
+    "reset_active_alarms": {
+      "name": "Ripristina allarmi attivi",
+      "description": "Ripristina tutti gli allarmi attivi e la modalità precedente.",
+      "fields": {
+        "device": {
+          "name": "Dispositivo",
+          "description": "Dispositivi Komfovent da modificare."
+        }
       }
     }
   }

@@ -1,8 +1,14 @@
+from homeassistant.const import Platform
+
+from . import api
+
 DOMAIN = "komfovent_c5"
-PLATFORMS = (
-    "binary_sensor",
-    "select",
-    "sensor",
-    "switch",
-)
-EVENT_ALARM = "alarm"
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.EVENT,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
+
+ALARM_TYPES = [message.lower() for message in api.ALARM_MESSAGES]
