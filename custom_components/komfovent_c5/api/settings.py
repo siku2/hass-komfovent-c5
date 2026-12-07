@@ -70,11 +70,34 @@ class Rs485:
         )
 
 
+class Language(enum.IntEnum):
+    ENGLISH = 0
+    LITHUANIAN = 1
+    RUSSIAN = 2
+    POLISH = 3
+    # not mentioned in manual, but definitely there!
+    GERMAN = 4
+    ITALIAN = 20
+
+    @classmethod
+    def consume_from_registers(cls, registers: Iterator[int]):
+        return cls(consume_u16(registers))
+
+    @classmethod
+    def _missing_(cls, value: object) -> Language | None:
+        # firmware versions add languages that aren't in the manual
+        if not isinstance(value, int):
+            return None
+        member = int.__new__(cls, value)
+        member._name_ = f"UNKNOWN_{value}"
+        member._value_ = value
+        return member
+
+
 @dataclasses.dataclass(slots=True, kw_only=True)
 class SettingsState:
     datetime: datetime
-    # raw value because firmware versions add languages not listed in the manual
-    language: int
+    language: Language
     modbus_address: int
     ip_address: IPv4Address
     flow_units: FlowUnits
@@ -94,7 +117,7 @@ class SettingsState:
         # reg 451 is the day of week, which we don't need
         _ = consume_u16(registers)
         date = consume_date(registers)
-        language = consume_u16(registers)
+        language = Language.consume_from_registers(registers)
         modbus_address = consume_u16(registers)
         ip_address = consume_ip_address(registers)
         flow_units = FlowUnits.consume_from_registers(registers)
