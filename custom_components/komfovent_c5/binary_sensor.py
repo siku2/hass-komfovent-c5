@@ -2,21 +2,25 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import KomfoventCoordinator, KomfoventEntity, api
-from .const import DOMAIN
+from . import api
+from .coordinator import KomfoventConfigEntry
+from .entity import KomfoventEntity
+
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
-) -> bool:
-    coord: KomfoventCoordinator = hass.data[DOMAIN][entry.entry_id]
-    efficiencies_configuration = coord.data.monitoring.efficiencies_configuration
+    hass: HomeAssistant,
+    entry: KomfoventConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    coordinator = entry.runtime_data
+    efficiencies_configuration = coordinator.data.monitoring.efficiencies_configuration
     async_add_entities(
-        cls(coord)
+        cls(coordinator)
         for flag, cls in (
             (
                 api.CountersEfficienciesConfiguration.OUTDOOR_FILTER,
@@ -29,12 +33,10 @@ async def async_setup_entry(
         )
         if flag not in efficiencies_configuration
     )
-    return True
 
 
 class FilterDirtyMetaSensor(KomfoventEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
-    _attr_icon = "mdi:air-filter"
 
     @property
     def _filter_status(self) -> api.FilterStatus:

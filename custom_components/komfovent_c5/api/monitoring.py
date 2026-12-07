@@ -7,6 +7,7 @@ from .modes import OperationMode
 from .settings import FlowUnits
 
 __all__ = [
+    "AirQualitySensorType",
     "C5Status",
     "CountersEfficienciesConfiguration",
     "Monitoring",

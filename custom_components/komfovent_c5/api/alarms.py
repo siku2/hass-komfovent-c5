@@ -2,10 +2,12 @@ import dataclasses
 from collections.abc import Iterator
 from datetime import datetime
 
+from .alarms_db import ALL_MESSAGES as ALARM_MESSAGES
 from .alarms_db import code_str_from_code, message_for_code
 from .client import Client, consume_u8_couple, consume_u16
 
 __all__ = [
+    "ALARM_MESSAGES",
     "Alarm",
     "AlarmHistoryEntry",
     "Alarms",

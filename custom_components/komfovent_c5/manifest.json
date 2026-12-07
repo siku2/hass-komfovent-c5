@@ -1,28 +1,15 @@
 {
-    "domain": "komfovent_c5",
-    "name": "Komfovent C5",
-    "after_dependencies": [
-        "modbus"
-    ],
-    "bluetooth": [],
-    "codeowners": [
-        "@siku2"
-    ],
-    "config_flow": true,
-    "dependencies": [],
-    "dhcp": [],
-    "documentation": "https://github.com/siku2/hass-komfovent-c5",
-    "homekit": {},
-    "integration_type": "device",
-    "iot_class": "local_polling",
-    "issue_tracker": "https://github.com/siku2/hass-komfovent-c5/issues",
-    "loggers": [
-        "pymodbus"
-    ],
-    "mqtt": [],
-    "requirements": [],
-    "ssdp": [],
-    "usb": [],
-    "version": "0.0.0",
-    "zeroconf": []
+  "domain": "komfovent_c5",
+  "name": "Komfovent C5",
+  "categories": ["climate.fans_ventilation"],
+  "codeowners": ["@siku2"],
+  "config_flow": true,
+  "connectivity": ["modbus"],
+  "documentation": "https://github.com/siku2/hass-komfovent-c5",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/siku2/hass-komfovent-c5/issues",
+  "loggers": ["pymodbus"],
+  "requirements": ["pymodbus>=3.13.1"],
+  "version": "0.0.0"
 }

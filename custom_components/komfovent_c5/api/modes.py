@@ -33,6 +33,10 @@ class OperationMode(enum.IntEnum):
         return cls(consume_u16(registers))
 
     @classmethod
+    def configurable_modes(cls) -> tuple[OperationMode, ...]:
+        return tuple(_OP_MODE_OFFSET)
+
+    @classmethod
     def selectable_modes(cls):
         return (
             cls.COMFORT1,

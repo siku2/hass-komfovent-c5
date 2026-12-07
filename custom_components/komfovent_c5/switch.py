@@ -1,26 +1,29 @@
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import KomfoventCoordinator, KomfoventEntity
-from .const import DOMAIN
+from .coordinator import KomfoventConfigEntry
+from .entity import KomfoventEntity
+from .errors import command_errors
+
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
-) -> bool:
-    coord: KomfoventCoordinator = hass.data[DOMAIN][entry.entry_id]
+    hass: HomeAssistant,
+    entry: KomfoventConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    coordinator = entry.runtime_data
     async_add_entities(
         [
-            AhuControl(coord),
-            OcvControl(coord),
+            AhuControl(coordinator),
+            OcvControl(coordinator),
         ]
     )
-    return True
 
 
 class AhuControl(KomfoventEntity, SwitchEntity):
@@ -31,11 +34,13 @@ class AhuControl(KomfoventEntity, SwitchEntity):
         return self._modes_state.ahu
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self._modes_client.set_ahu_on(True)
+        with command_errors():
+            await self._modes_client.set_ahu_on(True)
         await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self._modes_client.set_ahu_on(False)
+        with command_errors():
+            await self._modes_client.set_ahu_on(False)
         await self.coordinator.async_request_refresh()
 
 
@@ -48,9 +53,11 @@ class OcvControl(KomfoventEntity, SwitchEntity):
         return self._functions_state.ocv_enabled
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self._functions_client.set_ocv_enabled(True)
+        with command_errors():
+            await self._functions_client.set_ocv_enabled(True)
         await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self._functions_client.set_ocv_enabled(False)
+        with command_errors():
+            await self._functions_client.set_ocv_enabled(False)
         await self.coordinator.async_request_refresh()
