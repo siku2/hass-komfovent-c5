@@ -9,6 +9,7 @@ from .coordinator import KomfoventConfigEntry
 
 TO_REDACT = {
     CONF_HOST,
+    "ahu_name",
     "ahu_serial_number",
     "ip_address",
     "ip_mask",
