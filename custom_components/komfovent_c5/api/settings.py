@@ -83,6 +83,16 @@ class Language(enum.IntEnum):
     def consume_from_registers(cls, registers: Iterator[int]):
         return cls(consume_u16(registers))
 
+    @classmethod
+    def _missing_(cls, value: object) -> Language | None:
+        # firmware versions add languages that aren't in the manual
+        if not isinstance(value, int):
+            return None
+        member = int.__new__(cls, value)
+        member._name_ = f"UNKNOWN_{value}"
+        member._value_ = value
+        return member
+
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class SettingsState:
