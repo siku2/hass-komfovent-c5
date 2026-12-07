@@ -34,7 +34,11 @@ _SPECIAL_MODE_FLAGS = {
 }
 
 DEVICE_SCHEMA = probatio.All(cv.ensure_list, [cv.string])
-MODE_SCHEMA = probatio.All(probatio.Upper, cv.enum(api.OperationMode))
+MODE_SCHEMA = probatio.All(
+    probatio.Upper,
+    cv.enum(api.OperationMode),
+    probatio.In(api.OperationMode.configurable_modes()),
+)
 
 SET_SETPOINT_TEMPERATURE_SCHEMA = probatio.Schema(
     {
