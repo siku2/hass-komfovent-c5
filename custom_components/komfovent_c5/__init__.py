@@ -110,14 +110,14 @@ class KomfoventCoordinator(DataUpdateCoordinator[KomfoventState]):
         await self.__client.connect()
         self.__settings = await api.Settings(self.__client).read_all(is_extended=False)
 
+        self.__is_extended = await api.determine_is_extended(self.__client)
         try:
             fw_version = await api.Service(self.__client).read_firmware_version()
-            sw_version = f"{fw_version / 1000.0:.3f}"
-        except Exception:
-            _LOGGER.warning("failed to read firmware version", exc_info=True)
+        except api.ExceptionResponseError:
+            _LOGGER.warning("device doesn't report its firmware version")
             sw_version = None
         else:
-            self.__is_extended = api.determine_is_extended(version=fw_version)
+            sw_version = f"{fw_version / 1000.0:.3f}"
 
         self.__device_info = DeviceInfo(
             identifiers={(DOMAIN, self.__settings.ahu_serial_number)},
