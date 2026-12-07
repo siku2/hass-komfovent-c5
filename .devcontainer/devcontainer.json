@@ -1,6 +1,6 @@
 {
     "name": "Python",
-    "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+    "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
     "postCreateCommand": "scripts/setup",
     "forwardPorts": [
         8123
@@ -36,7 +36,7 @@
                     "reportMissingTypeStubs": "none"
                 },
                 "python.formatting.provider": "none",
-                "python.pythonPath": "/usr/bin/python3"
+                "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python"
             }
         }
     },

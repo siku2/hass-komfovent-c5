@@ -4,4 +4,5 @@ set -e
 
 cd "$(dirname "$0")/.."
 
-python3 -m pip install --requirement requirements.txt
+command -v uv >/dev/null || python3 -m pip install --user uv
+uv sync
