@@ -14,50 +14,46 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> bool:
     coord: KomfoventCoordinator = hass.data[DOMAIN][entry.entry_id]
+    efficiencies_configuration = coord.data.monitoring.efficiencies_configuration
     async_add_entities(
-        [
-            OutdoorAirFilterDirty(coord),
-            ExtractAirFilterDirty(coord),
-        ]
+        cls(coord)
+        for flag, cls in (
+            (
+                api.CountersEfficienciesConfiguration.OUTDOOR_FILTER,
+                OutdoorAirFilterDirty,
+            ),
+            (
+                api.CountersEfficienciesConfiguration.EXTRACT_FILTER,
+                ExtractAirFilterDirty,
+            ),
+        )
+        if flag not in efficiencies_configuration
     )
     return True
 
 
-class OutdoorAirFilterDirty(KomfoventEntity, BinarySensorEntity):
+class FilterDirtyMetaSensor(KomfoventEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_icon = "mdi:air-filter"
+
+    @property
+    def _filter_status(self) -> api.FilterStatus:
+        filter_status = self.coordinator.data.filter_status
+        assert filter_status
+        return filter_status
+
+
+class OutdoorAirFilterDirty(FilterDirtyMetaSensor):
     _attr_translation_key = "outdoor_air_filter_dirty"
 
     @property
     def is_on(self) -> bool:
-        alarm_active = any(
-            alarm.message == "CHANGE_OUTDOOR_AIR_FILTER"
-            for alarm in self._active_alarms
-        )
-        has_analog = bool(
-            self._monitoring_state.efficiencies_configuration
-            & api.CountersEfficienciesConfiguration.OUTDOOR_FILTER
-        )
-        if not has_analog and self._digital_filters is not None:
-            return self._digital_filters.outdoor_filter_dirty or alarm_active
-        return alarm_active
+        return self._filter_status.outdoor_dirty
 
 
-class ExtractAirFilterDirty(KomfoventEntity, BinarySensorEntity):
-    _attr_device_class = BinarySensorDeviceClass.PROBLEM
-    _attr_icon = "mdi:air-filter"
+class ExtractAirFilterDirty(FilterDirtyMetaSensor):
     _attr_translation_key = "extract_air_filter_dirty"
 
     @property
     def is_on(self) -> bool:
-        alarm_active = any(
-            alarm.message == "CHANGE_EXTRACT_AIR_FILTER"
-            for alarm in self._active_alarms
-        )
-        has_analog = bool(
-            self._monitoring_state.efficiencies_configuration
-            & api.CountersEfficienciesConfiguration.EXTRACT_FILTER
-        )
-        if not has_analog and self._digital_filters is not None:
-            return self._digital_filters.extract_filter_dirty or alarm_active
-        return alarm_active
+        return self._filter_status.extract_dirty

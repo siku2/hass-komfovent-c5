@@ -60,9 +60,22 @@ async def async_setup_entry(
             WaterCoolerLevel,
             AirQualityLevel,
             AirQualitySensorType,
-            OutdoorAirFilterImpurity,
-            ExtractAirFilterImpurity,
         )
+    )
+    efficiencies_configuration = coord.data.monitoring.efficiencies_configuration
+    filter_sensors = (
+        cls(coord)
+        for flag, cls in (
+            (
+                api.CountersEfficienciesConfiguration.OUTDOOR_FILTER,
+                OutdoorAirFilterImpurity,
+            ),
+            (
+                api.CountersEfficienciesConfiguration.EXTRACT_FILTER,
+                ExtractAirFilterImpurity,
+            ),
+        )
+        if flag in efficiencies_configuration
     )
     async_add_entities(
         [
@@ -75,6 +88,7 @@ async def async_setup_entry(
             *alarm_sensors,
             *active_alarm_sensors,
             *diagram_sensors,
+            *filter_sensors,
         ]
     )
     return True

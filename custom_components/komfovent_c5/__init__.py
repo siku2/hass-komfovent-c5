@@ -35,7 +35,8 @@ class KomfoventState:
     functions: api.FunctionsState
     modes: api.ModesState
     monitoring: api.MonitoringState
-    digital_filters: api.DigitalFilterInputs | None = None
+    # only available on units without filter pressure sensors
+    filter_status: api.FilterStatus | None
 
     @classmethod
     async def read_all(
@@ -45,18 +46,14 @@ class KomfoventState:
         monitoring = await api.Monitoring(client).read_all(
             units=settings.flow_units, is_extended=is_extended
         )
-        digital_filters: api.DigitalFilterInputs | None = None
-        filter_flags = (
+        filter_sensors = (
             api.CountersEfficienciesConfiguration.OUTDOOR_FILTER
             | api.CountersEfficienciesConfiguration.EXTRACT_FILTER
         )
-        if (monitoring.efficiencies_configuration & filter_flags) != filter_flags:
-            try:
-                digital_filters = await api.Service(
-                    client
-                ).read_digital_filter_inputs()
-            except Exception:
-                _LOGGER.debug("failed to read digital filter inputs", exc_info=True)
+        if filter_sensors in monitoring.efficiencies_configuration:
+            filter_status = None
+        else:
+            filter_status = await api.Service(client).read_filter_status()
 
         return cls(
             active_alarms=await alarms.read_active(),
@@ -64,7 +61,7 @@ class KomfoventState:
             functions=await api.Functions(client).read_all(),
             modes=await api.Modes(client).read_all(is_extended=is_extended),
             monitoring=monitoring,
-            digital_filters=digital_filters,
+            filter_status=filter_status,
         )
 
 
@@ -201,7 +198,3 @@ class KomfoventEntity(CoordinatorEntity[KomfoventCoordinator]):
     @property
     def _monitoring_state(self) -> api.MonitoringState:
         return self.coordinator.data.monitoring
-
-    @property
-    def _digital_filters(self) -> api.DigitalFilterInputs | None:
-        return self.coordinator.data.digital_filters
