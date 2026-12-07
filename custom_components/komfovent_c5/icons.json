@@ -1,0 +1,45 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "extract_air_filter_dirty": {
+        "default": "mdi:air-filter"
+      },
+      "outdoor_air_filter_dirty": {
+        "default": "mdi:air-filter"
+      }
+    },
+    "event": {
+      "alarm": {
+        "default": "mdi:alert-circle-outline"
+      }
+    },
+    "sensor": {
+      "active_alarm": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "extract_air_filter_impurity": {
+        "default": "mdi:air-filter"
+      },
+      "outdoor_air_filter_impurity": {
+        "default": "mdi:air-filter"
+      }
+    }
+  },
+  "services": {
+    "reset_active_alarms": {
+      "service": "mdi:alarm-off"
+    },
+    "set_extract_flow": {
+      "service": "mdi:fan"
+    },
+    "set_setpoint_temperature": {
+      "service": "mdi:thermometer"
+    },
+    "set_special_mode_config": {
+      "service": "mdi:tune"
+    },
+    "set_supply_flow": {
+      "service": "mdi:fan"
+    }
+  }
+}

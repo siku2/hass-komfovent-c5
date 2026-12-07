@@ -5,13 +5,32 @@
       "user": {
         "title": "Connect to Komfovent",
         "data": {
-          "host": "Host (or IP)",
+          "host": "Host",
           "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the C5 controller.",
+          "port": "Modbus TCP port of the C5 controller."
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the C5 controller.",
+          "port": "Modbus TCP port of the C5 controller."
         }
       }
     },
     "error": {
-      "connect_failed": "Failed to connect"
+      "cannot_connect": "Failed to connect to the device."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "unique_id_mismatch": "This is a different device than the one configured."
     }
   },
   "entity": {
@@ -19,30 +38,29 @@
       "op_mode": {
         "name": "Operation Mode",
         "state": {
-          "UNKNOWN": "Unknown",
-          "COMFORT1": "Comfort 1",
-          "COMFORT2": "Comfort 2",
-          "ECONOMY1": "Economy 1",
-          "ECONOMY2": "Economy 2",
-          "SPECIAL": "Special",
-          "PROGRAM": "Program"
+          "comfort1": "Comfort 1",
+          "comfort2": "Comfort 2",
+          "economy1": "Economy 1",
+          "economy2": "Economy 2",
+          "special": "Special",
+          "program": "Program"
         }
       },
       "flow_control_mode": {
         "name": "Flow Control Mode",
         "state": {
-          "CAV": "Constant Air Volume",
-          "VAV": "Variable Air Volume",
-          "DCV": "Demand Controlled Ventilation"
+          "cav": "Constant Air Volume",
+          "vav": "Variable Air Volume",
+          "dcv": "Demand Controlled Ventilation"
         }
       },
       "temperature_control_mode": {
         "name": "Temperature Control Mode",
         "state": {
-          "SUPPLY": "Supply",
-          "EXTRACT": "Extract",
-          "ROOM": "Room",
-          "BALANCE": "Balance"
+          "supply": "Supply",
+          "extract": "Extract",
+          "room": "Room",
+          "balance": "Balance"
         }
       }
     },
@@ -50,24 +68,24 @@
       "active_alarm": {
         "name": "Active Alarm {position}",
         "state": {
-          "UNKNOWN": "Unknown",
-          "CHANGE_EXTRACT_AIR_FILTER": "Change extract air filter",
-          "CHANGE_OUTDOOR_AIR_FILTER": "Change outdoor air filter",
-          "COMPRESSOR_FAILURE": "Compressor failure",
-          "COMPRESSOR_OFF_AIRFLOW": "Heat pump stopped due to insufficient airflow",
-          "COMPRESSOR_OFF_MALFUNCTION": "Heat pump is not working or is malfunctioning",
-          "COMPRESSOR_OFF_TEMPERATURE": "Compressor off",
-          "ELECTRIC_HEATER_OFF": "Electric heater off",
-          "EVAPORATOR_ICING": "Evaporator icing",
-          "HIGH_PRESSURE_ON_COMPRESSOR": "High pressure on compressor",
-          "LOW_EXTRACT_AIRFLOW": "Low extract air flow",
-          "LOW_HEAT_EXCHANGER_EFFICIENCY": "Low heat exchanger efficiency",
-          "LOW_PRESSURE_ON_COMPRESSOR": "Low pressure on compressor",
-          "LOW_SUPPLY_AIRFLOW": "Low supply air flow",
-          "SERVICE_MODE": "Service mode",
-          "SERVICE_TIME": "Service time",
-          "VAV_CALIBRATION_FAIL": "VAV calibration fail",
-          "WATER_PUMP_OR_COIL_ALARM": "Water pump/coil alarm"
+          "unknown": "Unknown",
+          "change_extract_air_filter": "Change extract air filter",
+          "change_outdoor_air_filter": "Change outdoor air filter",
+          "compressor_failure": "Compressor failure",
+          "compressor_off_airflow": "Heat pump stopped due to insufficient airflow",
+          "compressor_off_malfunction": "Heat pump is not working or is malfunctioning",
+          "compressor_off_temperature": "Compressor off",
+          "electric_heater_off": "Electric heater off",
+          "evaporator_icing": "Evaporator icing",
+          "high_pressure_on_compressor": "High pressure on compressor",
+          "low_extract_airflow": "Low extract air flow",
+          "low_heat_exchanger_efficiency": "Low heat exchanger efficiency",
+          "low_pressure_on_compressor": "Low pressure on compressor",
+          "low_supply_airflow": "Low supply air flow",
+          "service_mode": "Service mode",
+          "service_time": "Service time",
+          "vav_calibration_fail": "VAV calibration fail",
+          "water_pump_or_coil_alarm": "Water pump/coil alarm"
         }
       },
       "active_alarms": {
@@ -158,7 +176,14 @@
         "name": "Water Heater Level"
       },
       "air_quality_sensor_type": {
-        "name": "Air Quality Sensor Type"
+        "name": "Air Quality Sensor Type",
+        "state": {
+          "co2": "CO2",
+          "voc_q": "VOC (quality)",
+          "voc_p": "VOC (percentage)",
+          "rh": "Relative humidity",
+          "tmp": "Temperature"
+        }
       },
       "air_quality_level": {
         "name": "Air Quality Level"
@@ -184,6 +209,156 @@
       },
       "ocv_control": {
         "name": "Ocv Control"
+      }
+    },
+    "event": {
+      "alarm": {
+        "name": "Alarm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "unknown": "Unknown",
+              "change_extract_air_filter": "Change extract air filter",
+              "change_outdoor_air_filter": "Change outdoor air filter",
+              "compressor_failure": "Compressor failure",
+              "compressor_off_airflow": "Heat pump stopped due to insufficient airflow",
+              "compressor_off_malfunction": "Heat pump is not working or is malfunctioning",
+              "compressor_off_temperature": "Compressor off",
+              "electric_heater_off": "Electric heater off",
+              "evaporator_icing": "Evaporator icing",
+              "high_pressure_on_compressor": "High pressure on compressor",
+              "low_extract_airflow": "Low extract air flow",
+              "low_heat_exchanger_efficiency": "Low heat exchanger efficiency",
+              "low_pressure_on_compressor": "Low pressure on compressor",
+              "low_supply_airflow": "Low supply air flow",
+              "service_mode": "Service mode",
+              "service_time": "Service time",
+              "vav_calibration_fail": "VAV calibration fail",
+              "water_pump_or_coil_alarm": "Water pump/coil alarm"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unreachable": {
+      "message": "Can't reach the device: {error}"
+    },
+    "device_error": {
+      "message": "The device rejected the request with Modbus exception code {code}."
+    },
+    "device_not_found": {
+      "message": "Device {device_id} doesn't exist."
+    },
+    "device_not_loaded": {
+      "message": "Device {device} isn't loaded."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "comfort1": "Comfort 1",
+        "comfort2": "Comfort 2",
+        "economy1": "Economy 1",
+        "economy2": "Economy 2",
+        "special": "Special"
+      }
+    }
+  },
+  "services": {
+    "set_setpoint_temperature": {
+      "name": "Set setpoint temperature",
+      "description": "Sets the temperature setpoint of a mode.",
+      "fields": {
+        "device": {
+          "name": "Device",
+          "description": "Komfovent devices to change."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Mode to change. Every mode has its own settings."
+        },
+        "temperature": {
+          "name": "Temperature",
+          "description": "Temperature setpoint."
+        }
+      }
+    },
+    "set_supply_flow": {
+      "name": "Set supply flow",
+      "description": "Sets the supply air flow of a mode.",
+      "fields": {
+        "device": {
+          "name": "Device",
+          "description": "Komfovent devices to change."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Mode to change. Every mode has its own settings."
+        },
+        "value": {
+          "name": "Flow",
+          "description": "Supply air flow in the configured flow unit."
+        }
+      }
+    },
+    "set_extract_flow": {
+      "name": "Set extract flow",
+      "description": "Sets the extract air flow of a mode.",
+      "fields": {
+        "device": {
+          "name": "Device",
+          "description": "Komfovent devices to change."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Mode to change. Every mode has its own settings."
+        },
+        "value": {
+          "name": "Flow",
+          "description": "Extract air flow in the configured flow unit."
+        }
+      }
+    },
+    "set_special_mode_config": {
+      "name": "Set special mode configuration",
+      "description": "Turns features of the special mode on or off. Features you leave out don't change.",
+      "fields": {
+        "device": {
+          "name": "Device",
+          "description": "Komfovent devices to change."
+        },
+        "dehumidifying": {
+          "name": "Dehumidifying",
+          "description": "Turn dehumidifying on or off."
+        },
+        "humidifying": {
+          "name": "Humidifying",
+          "description": "Turn humidifying on or off."
+        },
+        "recirculation": {
+          "name": "Recirculation",
+          "description": "Turn recirculation on or off."
+        },
+        "cooling": {
+          "name": "Cooling",
+          "description": "Turn cooling on or off."
+        },
+        "heating": {
+          "name": "Heating",
+          "description": "Turn heating on or off."
+        }
+      }
+    },
+    "reset_active_alarms": {
+      "name": "Reset active alarms",
+      "description": "Resets all active alarms and restores the previous mode.",
+      "fields": {
+        "device": {
+          "name": "Device",
+          "description": "Komfovent devices to change."
+        }
       }
     }
   }

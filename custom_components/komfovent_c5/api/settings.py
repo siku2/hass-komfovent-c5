@@ -31,9 +31,6 @@ class FlowUnits(enum.IntEnum):
     def consume_from_registers(cls, registers: Iterator[int]):
         return cls(consume_u16(registers))
 
-    def unit_symbol(self) -> str:
-        return _FLOW_UNIT_TO_SYMBOL[self]
-
     def common_factor(self) -> float:
         if self == self.CUBIC_METER_PER_SECOND:
             return 1e-3
@@ -166,11 +163,3 @@ class Settings:
         return SettingsState.consume_from_registers(
             iter(registers), is_extended=is_extended
         )
-
-
-_FLOW_UNIT_TO_SYMBOL = {
-    FlowUnits.CUBIC_METER_PER_HOUR: "m³/h",
-    FlowUnits.LITER_PER_SECOND: "L/s",
-    FlowUnits.CUBIC_METER_PER_SECOND: "m³/s",
-    FlowUnits.PASCAL: "Pa",
-}
