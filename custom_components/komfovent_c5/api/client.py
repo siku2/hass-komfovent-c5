@@ -1,6 +1,6 @@
 import asyncio
 import ctypes
-import datetime
+import datetime as dt
 import itertools
 import logging
 from collections.abc import Iterator
@@ -165,15 +165,15 @@ def consume_ip_address(
     return IPv4Address(raw)
 
 
-def consume_time(registers: Iterator[int], *, read_seconds: bool) -> datetime.time:
+def consume_time(registers: Iterator[int], *, read_seconds: bool) -> dt.time:
     hour, minute = consume_u8_couple(registers)
     second = 0
     if read_seconds:
         second = consume_u16(registers)
-    return datetime.time(hour=hour, minute=minute, second=second)
+    return dt.time(hour=hour, minute=minute, second=second)
 
 
-def consume_date(registers: Iterator[int]) -> datetime.date:
+def consume_date(registers: Iterator[int]) -> dt.date:
     month, day = consume_u8_couple(registers)
     year = consume_u16(registers)
-    return datetime.date(year=year, month=month, day=day)
+    return dt.date(year=year, month=month, day=day)
