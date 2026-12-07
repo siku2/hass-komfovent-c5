@@ -26,7 +26,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen."
+      "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
+      "unknown": "Unerwarteter Fehler. Details stehen im Log."
     },
     "abort": {
       "already_configured": "Dieses Gerät ist bereits eingerichtet.",

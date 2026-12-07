@@ -26,7 +26,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Connessione al dispositivo non riuscita."
+      "cannot_connect": "Connessione al dispositivo non riuscita.",
+      "unknown": "Errore imprevisto. Controlla i log per i dettagli."
     },
     "abort": {
       "already_configured": "Questo dispositivo è già configurato.",

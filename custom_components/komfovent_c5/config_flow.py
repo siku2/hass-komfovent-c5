@@ -31,19 +31,27 @@ async def _read_settings(host: str, port: int) -> api.SettingsState:
 
 
 class KomfoventConfigFlow(ConfigFlow, domain=DOMAIN):
+    async def _async_read_settings(
+        self, user_input: dict[str, Any], errors: dict[str, str]
+    ) -> api.SettingsState | None:
+        try:
+            return await _read_settings(user_input[CONF_HOST], user_input[CONF_PORT])
+        except _CONNECT_ERRORS:
+            _LOGGER.debug("failed to read device settings", exc_info=True)
+            errors["base"] = "cannot_connect"
+        except Exception:
+            _LOGGER.exception("unexpected error while reading device settings")
+            errors["base"] = "unknown"
+        return None
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            try:
-                settings = await _read_settings(
-                    user_input[CONF_HOST], user_input[CONF_PORT]
-                )
-            except _CONNECT_ERRORS:
-                _LOGGER.debug("failed to read device settings", exc_info=True)
-                errors["base"] = "cannot_connect"
-            else:
+            # entries created before the config flow set a unique id
+            self._async_abort_entries_match({CONF_HOST: user_input[CONF_HOST]})
+            if settings := await self._async_read_settings(user_input, errors):
                 await self.async_set_unique_id(settings.ahu_serial_number)
                 self._abort_if_unique_id_configured(updates=user_input)
                 return self.async_create_entry(
@@ -61,20 +69,16 @@ class KomfoventConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
-        if user_input is not None:
-            try:
-                settings = await _read_settings(
-                    user_input[CONF_HOST], user_input[CONF_PORT]
-                )
-            except _CONNECT_ERRORS:
-                _LOGGER.debug("failed to read device settings", exc_info=True)
-                errors["base"] = "cannot_connect"
-            else:
-                await self.async_set_unique_id(settings.ahu_serial_number)
+        if user_input is not None and (
+            settings := await self._async_read_settings(user_input, errors)
+        ):
+            await self.async_set_unique_id(settings.ahu_serial_number)
+            # entries created before the config flow have no unique id to compare
+            if entry.unique_id is not None:
                 self._abort_if_unique_id_mismatch()
-                return self.async_update_reload_and_abort(
-                    entry, data_updates=user_input
-                )
+            return self.async_update_reload_and_abort(
+                entry, unique_id=settings.ahu_serial_number, data_updates=user_input
+            )
 
         return self.async_show_form(
             step_id="reconfigure",
