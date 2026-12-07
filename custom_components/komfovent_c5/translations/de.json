@@ -156,6 +156,20 @@
       },
       "water_heater_level": {
         "name": "Warmwasserbereiter Stufe"
+      },
+      "outdoor_air_filter_impurity": {
+        "name": "Außenluftfilter Verschmutzung"
+      },
+      "extract_air_filter_impurity": {
+        "name": "Abluftfilter Verschmutzung"
+      }
+    },
+    "binary_sensor": {
+      "outdoor_air_filter_dirty": {
+        "name": "Außenluftfilter verschmutzt"
+      },
+      "extract_air_filter_dirty": {
+        "name": "Abluftfilter verschmutzt"
       }
     },
     "switch": {

@@ -62,6 +62,21 @@ async def async_setup_entry(
             AirQualitySensorType,
         )
     )
+    efficiencies_configuration = coord.data.monitoring.efficiencies_configuration
+    filter_sensors = (
+        cls(coord)
+        for flag, cls in (
+            (
+                api.CountersEfficienciesConfiguration.OUTDOOR_FILTER,
+                OutdoorAirFilterImpurity,
+            ),
+            (
+                api.CountersEfficienciesConfiguration.EXTRACT_FILTER,
+                ExtractAirFilterImpurity,
+            ),
+        )
+        if flag in efficiencies_configuration
+    )
     async_add_entities(
         [
             VavSensorsRange(coord),
@@ -73,6 +88,7 @@ async def async_setup_entry(
             *alarm_sensors,
             *active_alarm_sensors,
             *diagram_sensors,
+            *filter_sensors,
         ]
     )
     return True
@@ -433,3 +449,23 @@ class AirQualityLevel(KomfoventEntity, SensorEntity):
     @property
     def native_value(self) -> StateType:
         return self._monitoring_state.air_quality_level
+
+
+class OutdoorAirFilterImpurity(PercentageMetaSensor):
+    _attr_icon = "mdi:air-filter"
+    _attr_suggested_display_precision = 0
+    _attr_translation_key = "outdoor_air_filter_impurity"
+
+    @property
+    def native_value(self) -> StateType:
+        return self._monitoring_state.outdoor_air_filter_impurity_level
+
+
+class ExtractAirFilterImpurity(PercentageMetaSensor):
+    _attr_icon = "mdi:air-filter"
+    _attr_suggested_display_precision = 0
+    _attr_translation_key = "extract_air_filter_impurity"
+
+    @property
+    def native_value(self) -> StateType:
+        return self._monitoring_state.exhaust_air_filter_impurity_level

@@ -35,20 +35,33 @@ class KomfoventState:
     functions: api.FunctionsState
     modes: api.ModesState
     monitoring: api.MonitoringState
+    # only available on units without filter pressure sensors
+    filter_status: api.FilterStatus | None
 
     @classmethod
     async def read_all(
         cls, client: api.Client, settings: api.SettingsState, *, is_extended: bool
     ):
         alarms = api.Alarms(client)
+        monitoring = await api.Monitoring(client).read_all(
+            units=settings.flow_units, is_extended=is_extended
+        )
+        filter_sensors = (
+            api.CountersEfficienciesConfiguration.OUTDOOR_FILTER
+            | api.CountersEfficienciesConfiguration.EXTRACT_FILTER
+        )
+        if filter_sensors in monitoring.efficiencies_configuration:
+            filter_status = None
+        else:
+            filter_status = await api.Service(client).read_filter_status()
+
         return cls(
             active_alarms=await alarms.read_active(),
             alarm_history_count=await alarms.read_history_count(),
             functions=await api.Functions(client).read_all(),
             modes=await api.Modes(client).read_all(is_extended=is_extended),
-            monitoring=await api.Monitoring(client).read_all(
-                units=settings.flow_units, is_extended=is_extended
-            ),
+            monitoring=monitoring,
+            filter_status=filter_status,
         )
 
 

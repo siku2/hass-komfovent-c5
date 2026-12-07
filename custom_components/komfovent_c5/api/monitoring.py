@@ -8,6 +8,7 @@ from .settings import FlowUnits
 
 __all__ = [
     "C5Status",
+    "CountersEfficienciesConfiguration",
     "Monitoring",
     "MonitoringState",
 ]
