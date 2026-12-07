@@ -21,10 +21,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: KomfoventConfigEntry) ->
     await coordinator.async_config_entry_first_refresh()
 
     # entries created before the config flow set a unique id
-    if entry.unique_id is None:
-        hass.config_entries.async_update_entry(
-            entry, unique_id=coordinator.settings.ahu_serial_number
-        )
+    serial_number = coordinator.settings.ahu_serial_number
+    if entry.unique_id is None and not (
+        hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, serial_number)
+    ):
+        hass.config_entries.async_update_entry(entry, unique_id=serial_number)
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
