@@ -26,7 +26,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             try:
                 await client.connect(connect_timeout=10.0)
-            except (TimeoutError, ConnectionError):
+            except TimeoutError, ConnectionError:
                 errors[CONF_BASE] = ERR_CONNECT_FAILED
             else:
                 await client.disconnect()

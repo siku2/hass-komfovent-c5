@@ -28,7 +28,7 @@ MODE_SCHEMA = vol.Any(cv.enum(api.OperationMode), None)
 
 def coordinators_in_call(
     hass: HomeAssistant, device_ids: Iterable[str]
-) -> Iterator[tuple[str, "KomfoventCoordinator"]]:
+) -> Iterator[tuple[str, KomfoventCoordinator]]:
     dev_reg = device_registry.async_get(hass)
     domain_data = hass.data[DOMAIN]
 
